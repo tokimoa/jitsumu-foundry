@@ -1,4 +1,3 @@
-# Adapted from tokimoa/jitsumu-metrics (MIT). See NOTICE.md.
 """反復信頼性メトリクス — 「一回できた」ではなく「毎回できるか」を測る。
 
 段階スコア（0〜2のルーブリック採点や連続値F1）を持つLLM評価タスクに、
@@ -45,7 +44,10 @@ def pass_k_curve(
     if not pairs:
         raise ValueError("空の入力です")
     n_min = min(n for _, n in pairs)
-    k_max = k_max or n_min
+    if k_max is None:
+        k_max = n_min
+    if k_max < 1:
+        raise ValueError("k_max と各問題の実行回数は1以上にしてください")
     if k_max > n_min:
         raise ValueError(f"k_max={k_max} > 最小実行回数{n_min}")
     return {k: sum(pass_hat_k(c, n, k) for c, n in pairs) / len(pairs) for k in range(1, k_max + 1)}
@@ -96,7 +98,8 @@ def aggregate(
     if n_reps < 2:
         raise ValueError("反復が2回未満です（--repeat 2以上の実行結果を渡してください）")
 
-    cn = [(sum(success(r) for r in reps[:n_reps]), n_reps) for reps in by_item.values()]
+    counts = {item: sum(bool(success(row)) for row in reps[:n_reps]) for item, reps in by_item.items()}
+    cn = [(count, n_reps) for count in counts.values()]
     result: dict = {
         "n_items": len(by_item),
         "n_reps": n_reps,
@@ -104,11 +107,12 @@ def aggregate(
         "worst_of_k": {},
         "mean": {},
         "range_mean": {},
-        "flaky_items": sorted(
-            item_id for item_id, reps in by_item.items() if len({success(r) for r in reps[:n_reps]}) > 1
-        ),
+        "flaky_items": sorted(item for item, count in counts.items() if 0 < count < n_reps),
     }
     for metric in graded_metrics:
+        # Noneは「その問題では非該当」として除外する（例: NG語照合のF1は
+        # そもそもNG語がゴールドに無い問題ではNoneになる）。非該当を含む問題を
+        # そのまま渡すと worst_of_k で None 同士の比較になり落ちるため、ここで弾く。
         per_item = [
             [r[metric] for r in reps[:n_reps] if r.get(metric) is not None] for reps in by_item.values()
         ]

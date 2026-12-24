@@ -43,6 +43,11 @@ python -m foundry.demo ad
 
 **実測とデモは別です。** [実測記録](measurements)は採点結果のみを収録し、再集計できます。デモは合成した出力を使い、実際に解析・登録・監査します。実媒体への送信、課金、予算変更は行いません。教材の規程は架空で、適法性を判定する用途には使えません。
 
+## ひとつの案件から、関連する実装まで
+
+- **広告の修正を依頼する**　[Skills の c14 入力例](https://github.com/tokimoa/jitsumu-skills/blob/main/docs/examples.md#広告審査) を試してから、ここで `python -m foundry.bench --pack ad_review --case c14` を実行します。禁止語を消しても残る価格の論点を、過去の採点と照らし合わせます。
+- **判断の揺れを調べる**　[Metrics の実行例](https://github.com/tokimoa/jitsumu-metrics#過去の実測で試す) では、同じ契約 12 件の採点から「4 回とも失敗した t05」と「合否が揺れた t09」を区別できます。
+
 ## 自分の業務で試す
 
 [手元の出力を採点する](docs/benchmark.md) · [予算変更の段階的な導入と Codex への依頼例](docs/budget.md) · [作業指示書](skills)

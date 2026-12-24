@@ -6,3 +6,4 @@
 - 失敗の追加は docs/evaluation.md に沿って samples/ad_review/exercise.jsonl に一意の ID、架空の原文、期待区分を 1 行追加。`python -m foundry.exercise` で同じケースを比較し、新たな重大な見逃しを棄却。
 - 5 パックは foundry/run_reliability.py の PACKS を参照。測定記録は python -m foundry.bench で再集計。measurements/ は過去の実測で固定。新しい実験で上書きしない。既存ケースと独立して追加を試すときは exercise.jsonl を使う。
 - results/ は配布対象外。実測の生出力・個人パス・顧客資料をコミットしない。実モデルの計測や外部アクセスは明示依頼がある場合に限る。
+- 広告の指示書と反復評価の実装は NOTICE.md の版を固定。更新時は上流差分と計測条件を確認し、tests/test_sources.py の照合値を取得元から更新する。
