@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 
-from .run_ad_reviews import SAMPLES
+from .ad_policy import terms as terms
 from .run_submit import ACTOR
 from .submit_portal import Handler, Store
 
@@ -27,7 +27,7 @@ def portal(folder):
                 headers = {"Content-Type": "application/json"}
                 if actor:
                     headers["X-Actor"] = actor
-                body = None if payload is None else json.dumps(payload)
+                body = payload if payload is None or isinstance(payload, bytes) else json.dumps(payload)
                 conn.request("GET" if body is None else "POST", path, body, headers)
                 response = conn.getresponse()
                 data = response.read().decode()
@@ -40,7 +40,3 @@ def portal(folder):
         finally:
             server.shutdown()
             thread.join()
-
-
-def terms():
-    return [t["term"] for t in json.loads((SAMPLES / "ng_terms.json").read_text(encoding="utf-8"))]

@@ -98,7 +98,13 @@ def aggregate(
     if n_reps < 2:
         raise ValueError("反復が2回未満です（--repeat 2以上の実行結果を渡してください）")
 
-    counts = {item: sum(bool(success(row)) for row in reps[:n_reps]) for item, reps in by_item.items()}
+    def checked_success(row: dict) -> bool:
+        value = success(row)
+        if type(value) is not bool:
+            raise TypeError(f"success は bool を返してください（受け取った型 {type(value).__name__}）")
+        return value
+
+    counts = {item: sum(checked_success(row) for row in reps[:n_reps]) for item, reps in by_item.items()}
     cn = [(count, n_reps) for count in counts.values()]
     result: dict = {
         "n_items": len(by_item),

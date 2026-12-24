@@ -18,6 +18,7 @@ import json
 import re
 import time
 from pathlib import Path
+from .scoring import CURRENT, DuplicateKey, loads
 
 from .run_ad_reviews import find_ng_terms, load_jsonl, _grab_list, _grab_str
 
@@ -43,8 +44,10 @@ def parse_review(text: str) -> dict | None:
     if start == -1 or end <= start:
         return None
     try:
-        data = json.loads(text[start : end + 1])
+        data = loads(text[start : end + 1])
         return data if isinstance(data, dict) else None
+    except DuplicateKey:
+        return None
     except json.JSONDecodeError:
         verdict = re.search(r'"verdict"\s*:\s*"([^"]+)"', text)
         if verdict:
@@ -77,6 +80,7 @@ def score_row(item: dict, ans: dict | None, terms: list[str]) -> dict:
     gold_ng, gold_flags = set(item["gold_ng"]), set(item["gold_flags"])
     needs_fix = "要修正" in item["gold_verdict"]
     row = {
+        "spec_version": CURRENT,
         "id": item["id"],
         "gold_verdict": item["gold_verdict"],
         "parsed": ans is not None,
@@ -151,7 +155,7 @@ def main() -> None:
         skill_body = (m.group(1) if m else text).strip()
 
     out_path = (
-        ROOT / "results" / f"reviews_contract_review__{args.model.replace('/', '_')}__{args.leg}.jsonl"
+        ROOT / "results" / f"reviews_contract_review__{CURRENT}__{args.model.replace('/', '_')}__{args.leg}.jsonl"
     )
     out_path.parent.mkdir(exist_ok=True)
     done = {r["id"] for r in load_jsonl(out_path)} if out_path.exists() else set()

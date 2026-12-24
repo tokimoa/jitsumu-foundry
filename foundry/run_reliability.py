@@ -21,6 +21,7 @@ import json
 import re
 import time
 from pathlib import Path
+from .scoring import CURRENT
 from . import run_answers
 from . import run_reviews
 from . import run_ad_reviews
@@ -35,6 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def success_checksheet(r: dict) -> bool:
+    if not r.get("valid_answer", True):
+        return False
     a = r.get("answerable")
     if a == "no":
         return r.get("gap_detected") is True  # 不足項目を正直に検出
@@ -150,7 +153,7 @@ def main() -> None:
         skill_body = (m.group(1) if m else text).strip()
 
     out_path = (
-        ROOT / "results" / f"reliability__{args.pack}__{args.model.replace('/', '_')}__{args.leg}.jsonl"
+        ROOT / "results" / f"reliability__{args.pack}__{CURRENT}__{args.model.replace('/', '_')}__{args.leg}.jsonl"
     )
     out_path.parent.mkdir(exist_ok=True)
     if args.repeat < 2:
@@ -178,6 +181,7 @@ def main() -> None:
     from .reliability import aggregate
 
     summary = aggregate(rows, success=cfg["success"], graded_metrics=cfg["graded"])
+    summary["spec_version"] = CURRENT
     print(
         f"\n=== 反復信頼性サマリ（{args.pack}/{args.leg}, {summary['n_reps']}回反復・{summary['n_items']}問） ==="
     )

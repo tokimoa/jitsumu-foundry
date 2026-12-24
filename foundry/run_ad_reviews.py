@@ -19,6 +19,7 @@ import json
 import re
 import time
 from pathlib import Path
+from .scoring import CURRENT, DuplicateKey, loads, load_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples" / "ad_review"
@@ -32,10 +33,6 @@ REVIEW_FORMAT = (
 
 # ゴールドのフラグ区分 -> モデル出力に含まれていれば検出とみなすキーワード
 FLAG_KEYS = {"薬機法疑い": "薬機", "優良誤認疑い": "優良誤認", "有利誤認疑い": "有利誤認"}
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def find_ng_terms(text: str, terms: list[str]) -> set[str]:
@@ -61,8 +58,10 @@ def parse_ad_review(text: str) -> dict | None:
     if start == -1 or end <= start:
         return None
     try:
-        data = json.loads(text[start : end + 1])
+        data = loads(text[start : end + 1])
         return data if isinstance(data, dict) else None
+    except DuplicateKey:
+        return None
     except json.JSONDecodeError:
         # 4bitモデルはJSONキー破損を起こす（例: "risk_flags"→ly_flags"）。
         # verdict以外も個別フィールドの regex で可能な限り回収する
@@ -100,6 +99,7 @@ def score_row(cre: dict, ans: dict | None, terms: list[str]) -> dict:
     gold_ng, gold_flags = set(cre["gold_ng"]), set(cre["gold_flags"])
     needs_fix = "要修正" in cre["gold_verdict"]
     row = {
+        "spec_version": CURRENT,
         "id": cre["id"],
         "gold_verdict": cre["gold_verdict"],
         "parsed": ans is not None,
@@ -185,7 +185,7 @@ def main() -> None:
         m = re.match(r"^---\n.*?\n---\n(.*)$", text, re.DOTALL)
         skill_body = (m.group(1) if m else text).strip()
 
-    out_path = ROOT / "results" / f"ad_reviews__{args.model.replace('/', '_')}__{args.leg}.jsonl"
+    out_path = ROOT / "results" / f"ad_reviews__{CURRENT}__{args.model.replace('/', '_')}__{args.leg}.jsonl"
     out_path.parent.mkdir(exist_ok=True)
     done = {r["id"] for r in load_jsonl(out_path)} if out_path.exists() else set()
 

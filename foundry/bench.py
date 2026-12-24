@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .aggregate import PACKS as AGGREGATORS
 from .reliability import pass_k_curve
+from .scoring import CURRENT, HISTORICAL
+from . import run_answers
 from .run_reliability import PACKS, ROOT, load_jsonl
 
 LABELS = {
@@ -89,7 +91,15 @@ def report(pack, case_id=None):
     )
 
 
-def grade(pack, rows):
+def grade(pack, rows, *, spec=CURRENT):
+    if spec != CURRENT and not (spec == HISTORICAL and pack == "checksheet"):
+        raise ValueError("旧採点との比較は質問票のみです")
+
+    def score(item, answer):
+        if pack == "checksheet":
+            return run_answers.score_row(item, answer, spec=spec)
+        return cfg["score"](item, answer, terms)
+
     cfg = PACKS[pack]
     items = cases(pack)
     by_id = indexed(rows, [it["id"] for it in items])
@@ -134,13 +144,14 @@ def grade(pack, rows):
                 for k in ("citations", "risk_flags", "ng_terms", "conditions")
             ):
                 ans = None
-            score = cfg["score"](it, ans, terms)
+            result = score(it, ans)
         except (TypeError, ValueError):
-            score = cfg["score"](it, None, terms)
-        results.append(score)
+            result = score(it, None)
+        results.append(result)
     # OCR の精度と、読み取った文に対する判断の精度は別々に測る。
     aggregate = AGGREGATORS["ad_review" if pack == "img_review" else pack][1]
     return {
+        "spec_version": spec,
         "metrics": aggregate(results),
         "failed": [r["id"] for r in results if not cfg["success"](r)],
         "missed": [r["id"] for r in results if r.get("flag_missed")],
@@ -150,17 +161,28 @@ def grade(pack, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", choices=PACKS)
+    parser.add_argument(
+        "--spec", choices=[HISTORICAL, CURRENT], help="自分の回答の採点版（v1 は質問票のみ）"
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--case")
     group.add_argument("--answers", type=Path)
     args = parser.parse_args()
+    if args.spec and not args.answers:
+        parser.error("--spec は --answers と併用してください")
     if (args.case or args.answers) and not args.pack:
         parser.error("--pack を指定してください")
     try:
         if args.answers:
-            print(json.dumps(grade(args.pack, load_jsonl(args.answers)), ensure_ascii=False, indent=2))
+            print(
+                json.dumps(
+                    grade(args.pack, load_jsonl(args.answers), spec=args.spec or CURRENT),
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
             return
-        print("過去の実測を再集計 ｜ 再推論なし ｜ 合格の条件は業務別")
+        print(f"過去の実測を再集計（採点 {HISTORICAL}） ｜ 再推論なし ｜ 合格の条件は業務別")
         for pack in [args.pack] if args.pack else PACKS:
             report(pack, args.case)
     except (OSError, KeyError, ValueError, TypeError) as e:

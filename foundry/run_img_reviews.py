@@ -17,6 +17,7 @@ import json
 import re
 import time
 from pathlib import Path
+from .scoring import CURRENT
 
 from .run_ad_reviews import (
     REVIEW_FORMAT,
@@ -72,7 +73,7 @@ def main() -> None:
         m = re.match(r"^---\n.*?\n---\n(.*)$", text, re.DOTALL)
         skill_body = (m.group(1) if m else text).strip()
 
-    out_path = ROOT / "results" / f"img_reviews__{args.model.replace('/', '_')}__{args.leg}.jsonl"
+    out_path = ROOT / "results" / f"img_reviews__{CURRENT}__{args.model.replace('/', '_')}__{args.leg}.jsonl"
     out_path.parent.mkdir(exist_ok=True)
     done = {r["id"] for r in load_jsonl(out_path)} if out_path.exists() else set()
 

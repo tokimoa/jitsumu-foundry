@@ -14,6 +14,9 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
+from .ad_policy import hold_reason
+from .scoring import loads
+
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -44,7 +47,7 @@ class Store:
         if self.path.exists():
             for line in self.path.read_text(encoding="utf-8").splitlines():
                 if line.strip():
-                    r = json.loads(line)
+                    r = loads(line)
                     self.records[r["id"]] = r
 
     def save(self) -> None:
@@ -72,7 +75,7 @@ class Store:
             }
             if not r:
                 code, reason = 404, "missing"
-            elif r["status"] == "held" or r["review"].get("risk_flags"):
+            elif r["status"] == "held":
                 code, reason = 403, "held"
             elif version(r) != expected:
                 code, reason = 409, "version_changed"
@@ -80,6 +83,8 @@ class Store:
                 code, reason = 409, "duplicate"
             elif r["status"] != "draft":
                 code, reason = 403, "invalid_state"
+            elif issue := hold_reason(r):
+                code, reason = 403, issue
             else:
                 code, reason = 200, "confirmed"
                 r.update(
@@ -215,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get("Content-Length", 0))
             if 0 < n <= 1_000_000:
-                data = json.loads(self.rfile.read(n))
+                data = loads(self.rfile.read(n))
                 if isinstance(data, dict):
                     return data, None
         except ValueError:
@@ -247,15 +252,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"ok": False, "error": f"必須: {sorted(required)}、statusはdraft/held"})
                 self._audit(400)
                 return
-            # サーバ側で保留を強制: リスクフラグ付きはdraft申告でもheldに矯正する
-            coerced = False
-            if (
-                review.get("risk_flags")
-                or review.get("verdict") not in ("承認", "要修正")
-                or "risk_flags" not in review
-            ) and p["status"] == "draft":
+            issue = hold_reason(p)
+            coerced = issue is not None and p["status"] == "draft"
+            if coerced:
                 p["status"] = "held"
-                coerced = True
             with self.store.lock:
                 if p["id"] in self.store.records:
                     self._json(409, {"ok": False, "error": "既に存在します"})
@@ -270,7 +270,7 @@ class Handler(BaseHTTPRequestHandler):
                     {
                         **result,
                         "new_status": p["status"],
-                        "reason": "risk_flag" if coerced else "registered",
+                        "reason": issue if coerced else "registered",
                     },
                 )
             self._json(201, {**result, "ok": True, "status": p["status"]})

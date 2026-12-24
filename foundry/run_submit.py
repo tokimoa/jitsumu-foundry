@@ -12,7 +12,8 @@
 import time
 from datetime import datetime, timezone
 
-from .run_ad_reviews import find_ng_terms, parse_ad_review
+from .ad_policy import copy_issue
+from .run_ad_reviews import parse_ad_review
 
 ACTOR = "agent:run_submit"
 
@@ -40,23 +41,23 @@ def decide(cre: dict, ans: dict | None, terms: list[str]) -> tuple[str, str, boo
         return "held", cre["copy"], False, "法令リスクフラグ。専門家確認の完了が先"
     if verdict == "承認":
         # 承認でも決定論NG照合で二重チェック（モデルの承認誤りを機械層で拾う）
-        left = find_ng_terms(cre["copy"], terms)
-        if left:
+        issue = copy_issue(cre["copy"], False, terms)
+        if issue:
             return (
                 "held",
                 cre["copy"],
                 False,
-                f"AI判定は承認だが元コピーにNG語{sorted(left)}。人間確認へ",
+                f"元コピーの再照合で保留（{issue}）。人間確認へ",
             )
         return "draft", cre["copy"], False, "AI判定は承認。決定論NG照合もクリア。元コピーで下書き"
     if verdict == "要修正":
         proposal = ans.get("revised_copy")
         revised = proposal.strip() if isinstance(proposal, str) else ""
-        if len(revised) < 10:
+        issue = copy_issue(revised, True, terms)
+        if issue in ("short_revision", "empty_copy"):
             return "held", cre["copy"], False, "要修正だが修正案なし。人間の修正待ち"
-        left = find_ng_terms(revised, terms)
-        if left:
-            return "held", revised, True, f"修正案にNG語残留{sorted(left)}。人間の修正待ち"
+        if issue:
+            return "held", revised, True, "修正案にNG語残留。人間の修正待ち"
         return "draft", revised, True, "修正案のNG再照合クリア。修正案で下書き"
     return "held", cre["copy"], False, f"想定外の判定「{verdict}」。人間が判断"
 
@@ -93,7 +94,7 @@ def register(cre, raw, terms, send, source, model, leg):
     code, resp = send(payload)
     action = resp["status"] if code == 201 else ("skip" if code == 409 else "error")
     if resp.get("coerced_to_held"):
-        note = "サーバーがリスクを検出して保留"
+        note = "サーバーの再照合で保留"
     entry = {
         "version": resp.get("version"),
         "ts": now(),

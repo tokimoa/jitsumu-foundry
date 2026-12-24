@@ -10,7 +10,7 @@ class SourceTests(unittest.TestCase):
     def test_pinned_sources(self):
         # NOTICE.md の取得元と照合してから更新する。改行は LF に統一して比較。
         pins = {
-            "foundry/reliability.py": "19651378cbe57f9c31e6fa9c355c17e45eba107b1c8d65129ac45bff2a6ec3e5",
+            "foundry/reliability.py": "60976c4e3613f604b366b57add4e8f8b89c57ee2a6d7525257fccc313b333eaa",
             "skills/ad-review-ja/SKILL.md": "5887a022ef85680bce8f905dd99fb6f05c489cedcf330cc0a5c43a9b55937c70",
         }
         for name, expected in pins.items():

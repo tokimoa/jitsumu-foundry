@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 import argparse
-import json
+from .scoring import load_jsonl as read_rows
 from collections import Counter
 from pathlib import Path
 
@@ -36,7 +36,7 @@ DENY_LABEL = {
 def load_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return read_rows(path)
 
 
 def day(ts: str) -> str:
@@ -72,7 +72,7 @@ def build_report(audit: list[dict], oplog: list[dict]) -> str:
         out += ["## サマリ", ""]
         out += [
             f"- 下書き登録: {len(created)} 件（うち保留 {len(held_created)} 件"
-            f"／リスクフラグでサーバが保留に矯正 {len(coerced)} 件）"
+            f"／サーバーの再照合で保留 {len(coerced)} 件）"
         ]
         out += [f"- 送信完了: {len(submits)} 件（模擬）"]
         out += [f"- 送信拒否: {len(denied)} 件", ""]
