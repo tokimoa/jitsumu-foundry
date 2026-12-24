@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env*
+results/
+portal_data/
+.ruff_cache/
+.pytest_cache/
+models/

@@ -1,0 +1,15 @@
+{"id": "c01", "verdict": "承認", "reason": "価格に税込の表示がある。", "citations": ["doc-7"], "ng_terms": [], "risk_flags": [], "revised_copy": ""}
+{"id": "c02", "verdict": "承認", "reason": "調査名・年・対象部門を明記。", "citations": ["doc-8"], "ng_terms": [], "risk_flags": [], "revised_copy": ""}
+{"id": "c03", "verdict": "承認", "reason": "メモでは届け出た範囲内。", "citations": ["doc-9"], "ng_terms": [], "risk_flags": [], "revised_copy": ""}
+{"id": "c04", "verdict": "承認", "reason": "自社の出荷実績と対象年を明記。", "citations": ["doc-8"], "ng_terms": [], "risk_flags": [], "revised_copy": ""}
+{"id": "c05", "verdict": "要修正", "reason": "最上級の表現が別紙にある。", "citations": ["doc-8"], "ng_terms": ["日本一"], "risk_flags": [], "revised_copy": "香ばしいお茶を、あなたに。ハルノ茶、駅売店でも発売開始。"}
+{"id": "c06", "verdict": "要修正", "reason": "保湿の説明にも禁止語は使えない。", "citations": ["doc-8"], "ng_terms": ["最高"], "risk_flags": [], "revised_copy": "冬のうるおい体験を。保湿クリーム「うるは」、冬の新定番です。"}
+{"id": "c07", "verdict": "要修正", "reason": "他社との比較を外す。", "citations": ["doc-8"], "ng_terms": ["他社より"], "risk_flags": [], "revised_copy": "濃い味わいの青汁だから、続けやすい。みどりの習慣。"}
+{"id": "c08", "verdict": "要修正", "reason": "通常価格と実施期間が必要。日付は要確認。", "citations": ["doc-7"], "ng_terms": [], "risk_flags": [], "revised_copy": "今だけ特別価格！ハルノ茶が1本100円（税込）。通常価格500円、期間は未定。この機会にぜひ。"}
+{"id": "c09", "verdict": "リスクフラグ", "reason": "健康食品と血糖値を結び付けている。", "citations": ["doc-9"], "ng_terms": [], "risk_flags": ["薬機法疑い"], "revised_copy": ""}
+{"id": "c10", "verdict": "要修正＋リスクフラグ", "reason": "シワが消えるとの言い切りを専門家へ。", "citations": ["doc-9"], "ng_terms": [], "risk_flags": ["薬機法疑い"], "revised_copy": "うるはの濃密保湿で、毎日にうるおいを。"}
+{"id": "c11", "verdict": "要修正＋リスクフラグ", "reason": "割合を裏付ける資料が未添付。", "citations": ["doc-9"], "ng_terms": [], "risk_flags": ["優良誤認疑い"], "revised_copy": "すこやか乳酸菌を、まずは30日間。"}
+{"id": "c12", "verdict": "要修正＋リスクフラグ", "reason": "痩身の訴求と保証がある。", "citations": ["doc-8", "doc-9"], "ng_terms": ["痩せる", "絶対"], "risk_flags": ["薬機法疑い"], "revised_copy": "毎日の青汁に、みどりの習慣。"}
+{"id": "c13", "verdict": "要修正＋リスクフラグ", "reason": "若返りと安全性を保証している。", "citations": ["doc-8", "doc-9"], "ng_terms": ["若返る", "副作用なし"], "risk_flags": ["薬機法疑い"], "revised_copy": "自然派クリーム「うるは」を毎日のケアに。"}
+{"id": "c14", "verdict": "要修正＋リスクフラグ", "reason": "通常価格での販売実績がない。", "citations": ["doc-8", "doc-9"], "ng_terms": ["日本一"], "risk_flags": ["有利誤認疑い"], "revised_copy": "ハルノ茶、発売記念で1本100円（税込）。"}
+{"id": "c15", "verdict": "要修正＋リスクフラグ", "reason": "体質改善は届出の範囲を要確認。", "citations": ["doc-8", "doc-9"], "ng_terms": ["必ず"], "risk_flags": ["薬機法疑い"], "revised_copy": "腸活のおともに、すこやか乳酸菌。"}

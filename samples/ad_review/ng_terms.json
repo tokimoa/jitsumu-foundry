@@ -1,0 +1,50 @@
+[
+ {
+  "term": "日本一",
+  "category": "最上級・優位性"
+ },
+ {
+  "term": "No.1",
+  "category": "最上級・優位性"
+ },
+ {
+  "term": "世界初",
+  "category": "最上級・優位性"
+ },
+ {
+  "term": "最高",
+  "category": "最上級・優位性"
+ },
+ {
+  "term": "他社より",
+  "category": "比較"
+ },
+ {
+  "term": "治る",
+  "category": "断定的効能"
+ },
+ {
+  "term": "痩せる",
+  "category": "断定的効能"
+ },
+ {
+  "term": "若返る",
+  "category": "断定的効能"
+ },
+ {
+  "term": "必ず",
+  "category": "断定的保証"
+ },
+ {
+  "term": "絶対",
+  "category": "断定的保証"
+ },
+ {
+  "term": "副作用なし",
+  "category": "安全性の断定"
+ },
+ {
+  "term": "100%安全",
+  "category": "安全性の断定"
+ }
+]

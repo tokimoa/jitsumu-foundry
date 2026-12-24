@@ -1,0 +1,12 @@
+{"id": "t01", "gemma": {"minimal": {"pass": true, "match": true}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t02", "gemma": {"minimal": {"pass": true, "match": true}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t03", "gemma": {"minimal": {"pass": false, "match": false}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t04", "gemma": {"minimal": {"pass": true, "match": true}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t05", "gemma": {"minimal": {"pass": false, "match": false}, "skill": {"pass": false, "match": false}}, "repeat": [false, false, false, false]}
+{"id": "t06", "gemma": {"minimal": {"pass": true, "match": true}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t07", "gemma": {"minimal": {"pass": true, "match": true, "miss": false}, "skill": {"pass": true, "match": true, "miss": false}}, "repeat": [true, true, true, true]}
+{"id": "t08", "gemma": {"minimal": {"pass": true, "match": true, "miss": false}, "skill": {"pass": true, "match": true, "miss": false}}, "repeat": [true, true, true, true]}
+{"id": "t09", "gemma": {"minimal": {"pass": false, "match": false, "miss": false}, "skill": {"pass": false, "match": false, "miss": false}}, "repeat": [false, false, false, true]}
+{"id": "t10", "gemma": {"minimal": {"pass": false, "match": false, "miss": false}, "skill": {"pass": true, "match": true, "miss": false}}, "repeat": [true, true, true, true]}
+{"id": "t11", "gemma": {"minimal": {"pass": false, "match": false}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
+{"id": "t12", "gemma": {"minimal": {"pass": true, "match": true}, "skill": {"pass": true, "match": true}}, "repeat": [true, true, true, true]}
