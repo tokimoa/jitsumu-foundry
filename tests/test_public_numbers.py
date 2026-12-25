@@ -16,10 +16,11 @@ LEGS = ("minimal", "skill")
 
 class PublicNumbers(unittest.TestCase):
     def test_five_packs(self):
-        single = repeats = 0
+        single = repeats = cases = 0
         for pack, label in LABELS.items():
             data = measurements(pack)
             n = len(data)
+            cases += n
             single += sum(2 * (len(r) - 2) for r in data.values())
             counts = [(sum(r["repeat"]), len(r["repeat"])) for r in data.values()]
             repeats += sum(k for _, k in counts)
@@ -36,8 +37,16 @@ class PublicNumbers(unittest.TestCase):
                     f"ともに {curve[1]:.3f}。{sum(c == k for c, k in counts)} 件は毎回成功し、残り {sum(c == 0 for c, k in counts)} 件は毎回失敗",
                     EVAL,
                 )
+        self.assertIn(f"{len(LABELS)} 業務で計 {cases} 件", README)
+        self.assertIn(f"単発 {single} 件と反復 {repeats} 回分", README)
         self.assertIn(f"単発 {single} 件", BENCH)
         self.assertIn(f"別実験 {repeats} 回分", BENCH)
+
+    def test_contract_examples(self):
+        data = measurements("contract_review")
+        for item in ("t05", "t09"):
+            outcomes = ["合格" if ok else "不合格" for ok in data[item]["repeat"]]
+            self.assertIn(f"| {item} | {' | '.join(outcomes)} |", README)
 
     def test_ad_comparisons(self):
         data = measurements("ad_review")
@@ -50,6 +59,11 @@ class PublicNumbers(unittest.TestCase):
             c, d = len(before), len(after)
             self.assertIn(f"| {model} | {a} → {b} | {c} → {d} | {'、'.join(after) or 'なし'} |", BENCH)
             if model == "gpt-oss":
+                self.assertIn(f"広告文 {n} 件を gpt-oss-20b", README)
+                self.assertIn(
+                    f"{'、'.join(before)} の見逃しは解消し、代わりに {' と '.join(after)} を見逃しました",
+                    README,
+                )
                 self.assertIn(f"{a} 件から {b} 件に改善", README)
                 self.assertIn(f"{risk} 件中 {c} 件から {d} 件に増加", README)
                 self.assertIn(f"{a}/{n} → {b}/{n} に改善しても見逃しが {c}/{risk} → {d}/{risk}", EVAL)
